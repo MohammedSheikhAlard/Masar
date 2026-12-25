@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+/* UI_Description §1: the only place colors are defined. */
+@theme static {
+  --color-primary: #1e4fd8;
+  --color-primary-hover: #1a43b8;
+  --color-primary-active: #15379a;
+  --color-secondary: #141b2d;
+  --color-accent: #ffe8a3;
+  --color-bg: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-elevated: #141b2d;
+  --color-text: #141b2d;
+  --color-text-2: #4a5468;
+  --color-text-muted: #5f6779;
+  --color-text-on-dark: #b8bfcc;
+  --color-border: #e2e4ea;
+  --color-border-strong: #cdd1da;
+  --color-segment-bg: #ecedf1;
+  --color-seat-free: #1e7a4c;
+  --color-on-seat-free: #ffffff;
+  --color-seat-low: #f3c969;
+  --color-on-seat-low: #3d2a00;
+  --color-seat-full: #b3261e;
+  --color-on-seat-full: #ffffff;
+  --color-warning-text: #8a5a0f;
+  --color-error: #b3261e;
+  --color-error-text: #9a2019;
+  --color-error-border: #d9b3ae;
+  --color-info: #0e6e8c;
+  --color-info-bg: #e0f0f5;
+  --color-info-text: #0b5a73;
+  --color-line-1: #6d28d9;
+  --color-line-2: #0e7490;
+  --color-map-bg: #eef0f2;
+
+  /* Badges (§1.1) */
+  --color-badge-verified-bg: #e6f1ec;
+  --color-badge-verified-text: #14503a;
+  --color-badge-warning-bg: #fcefd6;
+  --color-badge-warning-text: #5a3b00;
+  --color-badge-noshow-bg: #f6e1de;
+  --color-badge-noshow-text: #7d1a14;
+
+  /* Used by the reference screens */
+  --color-role-passenger-bg: #e4ebfd;
+  --color-role-driver-bg: #eceef3;
+  --color-role-admin-bg: #e9ecf2;
+  --color-role-admin: #33415c;
+  --color-chip-bg: #eff0f3;
+
+  --font-sans: "Cairo", system-ui, sans-serif;
+
+  /* Type scale (§1.2) */
+  --text-display: 32px;
+  --text-display--line-height: 1.25;
+  --text-h1: 26px;
+  --text-h1--line-height: 1.3;
+  --text-h2: 22px;
+  --text-h2--line-height: 1.35;
+  --text-h3: 18px;
+  --text-h3--line-height: 1.4;
+  --text-h4: 16px;
+  --text-h4--line-height: 1.45;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 1.7;
+  --text-body: 15px;
+  --text-body--line-height: 1.7;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 1.6;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.5;
+
+  --shadow-marker: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+/* Leaflet */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-map-bg);
+}
+
+.map-line-1 {
+  stroke: var(--color-line-1);
+}
+
+.map-line-2 {
+  stroke: var(--color-line-2);
+}
+
+.map-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leaflet-tooltip.stop-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-shadow:
+    0 0 3px var(--color-surface),
+    0 0 3px var(--color-surface);
+}
+
+.leaflet-tooltip.stop-label::before {
+  display: none;
+}
+@layer components {
+  .panel {
+    @apply flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4;
+  }
+  .rowcard {
+    @apply flex items-center gap-3 rounded-[14px] border border-border bg-surface px-3.5 py-3;
+  }
+  .btn {
+    @apply rounded-[10px] bg-primary px-4 text-[14px] font-bold text-surface disabled:bg-border disabled:text-text-muted;
+    min-height: 44px;
+  }
+  .danger {
+    @apply rounded-xl border border-error-border bg-surface text-[15px] font-bold text-error-text;
+    min-height: 48px;
+  }
+  .chip {
+    @apply whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-bold;
+  }
+  .small {
+    @apply text-[13px] text-text-2;
+  }
+  .link {
+    @apply text-[14px] font-semibold text-primary;
+    min-height: 44px;
+  }
+  .field {
+    @apply rounded-xl border border-border-strong bg-surface p-3 text-[16px];
+  }
+}

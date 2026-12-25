@@ -1,0 +1,346 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auth/session:
+    get:
+      operationId: getSession
+      tags: [auth]
+      summary: Current demo session
+      responses:
+        "200":
+          description: Session state (user is null when signed out)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Demo login by role and name
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Vehicle already taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Sign out and free the driver's vehicle
+      responses:
+        "204":
+          description: Signed out
+  /vehicles:
+    get:
+      operationId: listVehicles
+      tags: [live]
+      summary: Vehicles a driver can pick
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehicleOption"
+  /lines:
+    get:
+      operationId: listLines
+      tags: [live]
+      summary: Lines with their stops
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Line"
+  /live:
+    get:
+      operationId: getLiveState
+      tags: [live]
+      summary: Live simulation state
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveState"
+  /driver/heartbeat:
+    post:
+      operationId: driverHeartbeat
+      tags: [driver]
+      summary: Keep the driver's vehicle claim alive
+      responses:
+        "204":
+          description: Claim renewed
+        "401":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not a driver
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Vehicle claim expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /action:
+    post:
+      operationId: performAction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActionInput' }
+      responses:
+        '200':
+          description: Completed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionResult' }
+        default:
+          description: Invalid operation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+components:
+  schemas:
+    UserRole:
+      type: string
+      enum: [passenger, driver, admin]
+    LoginInput:
+      type: object
+      required: [name, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        role:
+          $ref: "#/components/schemas/UserRole"
+        vehicleId:
+          type: integer
+          description: Required for drivers
+    SessionUser:
+      type: object
+      required: [id, name, role, vehicleId]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          $ref: "#/components/schemas/UserRole"
+        vehicleId:
+          type: [integer, "null"]
+    Session:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/SessionUser"
+            - type: "null"
+    VehicleOption:
+      type: object
+      required: [id, code, lineName, taken]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        lineName: { type: string }
+        taken: { type: boolean }
+    Stop:
+      type: object
+      required: [id, seq, name, lat, lng]
+      properties:
+        id: { type: integer }
+        seq: { type: integer }
+        name: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+    Line:
+      type: object
+      required: [id, name, stops, fareSyp]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        fareSyp: { type: [integer, "null"] }
+        stops: { type: array, items: { $ref: "#/components/schemas/Stop" } }
+    Arrival:
+      type: object
+      required: [stopId, seq, direction, stopsAway, etaSeconds]
+      properties:
+        stopId: { type: integer }
+        seq: { type: integer }
+        direction: { type: string, enum: [forward, backward] }
+        stopsAway: { type: integer }
+        etaSeconds: { type: integer }
+    LiveVehicle:
+      type: object
+      required: [id, code, lineId, direction, state, lat, lng, capacity, occupied, held, free, currentStopSeq, upcoming, remaining, driven, tracking, inService]
+      properties:
+        id: { type: integer }
+        code: { type: string }
+        lineId: { type: integer }
+        direction: { type: string, enum: [forward, backward] }
+        state: { type: string, enum: [moving, dwelling] }
+        lat: { type: number }
+        lng: { type: number }
+        capacity: { type: integer }
+        occupied: { type: integer }
+        held: { type: integer }
+        free: { type: integer }
+        currentStopSeq: { type: integer }
+        remaining: { type: integer }
+        driven: { type: boolean }
+        inService: { type: boolean }
+        driverName: { type: string }
+        tracking: { type: boolean }
+        upcoming: { type: array, items: { $ref: "#/components/schemas/Arrival" } }
+    LiveState:
+      type: object
+      required: [running, speed, vehicles, bookings, source, banned, reports, suspended, dayStart]
+      properties:
+        dayStart: { type: number }
+        suspended: { type: array, items: { $ref: '#/components/schemas/SuspendedPassenger' } }
+        bookings: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+        reports: { type: array, items: { $ref: '#/components/schemas/Report' } }
+        source: { type: string }
+        banned: { type: number }
+        running: { type: boolean }
+        speed: { type: integer }
+        vehicles: { type: array, items: { $ref: "#/components/schemas/LiveVehicle" } }
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ActionInput:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string }
+        vehicleId: { type: integer }
+        stopId: { type: integer }
+        seats: { type: integer }
+        id: { type: integer }
+        lat: { type: number }
+        lng: { type: number }
+        accuracy: { type: number }
+        unavailable: { type: boolean }
+        source: { type: string }
+        running: { type: boolean }
+        speed: { type: integer }
+        amount: { type: integer }
+        note: { type: string }
+    ActionResult:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    Booking:
+      type: object
+      required: [id, name, virtual, vehicleId, stopId, seats, status, code, verified, distance, created, resolved, direction, confirmed]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        virtual: { type: boolean }
+        vehicleId: { type: integer }
+        stopId: { type: integer }
+        seats: { type: integer }
+        status: { type: string }
+        code: { type: string }
+        verified: { type: boolean }
+        distance: { type: integer }
+        created: { type: number }
+        resolved: { type: number }
+        direction: { type: string }
+        confirmed: { type: boolean }
+    Report:
+      type: object
+      required: [vehicleId, lineId, amount, note]
+      # Fare reports belong to lines even if the vehicle is unavailable.
+      properties:
+        lineId: { type: integer }
+        vehicleId: { type: integer }
+        amount: { type: integer }
+        note: { type: string }
+    SuspendedPassenger:
+      type: object
+      required: [id, name, until, lineId]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        until: { type: number }
+        lineId: { type: integer }

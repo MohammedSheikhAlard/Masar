@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "مسار"
+description = "Arabic RTL mobile-first simulation of Damascus microbus (servis) tracking and seat booking, with passenger, driver and admin roles."
+version = "1.0.0"
+id = "artifacts/servis-live"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24900
+
+[services.development]
+run = "pnpm --filter @workspace/servis-live run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/servis-live", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/servis-live/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24900"
+BASE_PATH = "/"
