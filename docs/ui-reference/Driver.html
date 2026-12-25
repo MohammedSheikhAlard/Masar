@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شاشة السائق</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1E4FD8}a:hover{color:#1A43B8}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #141B2D;outline-offset:2px}
+button:disabled{cursor:not-allowed}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F6F2; font-family: 'Cairo', system-ui, sans-serif; color: #141B2D; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #141B2D; color: #FFFFFF">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 17px; font-weight: 700">سرفيس 1</span>
+      <span style="font-size: 12px; color: #B8BFCC">خط المزة ↔ البرامكة · باتجاه البرامكة</span>
+    </div>
+    <a href="Main.dc.html" style="font-size: 13px; font-weight: 600; color: #FFFFFF; padding: 8px 4px">خروج</a>
+  </div>
+
+  <div style="flex-grow: 1; overflow: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 14px">
+
+    <div style="display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border: 1px solid #E2E4EA; border-radius: 14px; padding: 12px 14px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #5F6779">متوقف الآن في</span>
+        <h1 style="margin: 0; font-size: 18px; font-weight: 700">الجامعة – المزة</h1>
+      </div>
+      <span style="background: #E0F0F5; color: #0B5A73; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px">يغادر خلال 6 ث</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #FFFFFF; border: 1px solid #E2E4EA; border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <span style="font-size: 30px; font-weight: 700; line-height: 1.1">{{occupied}}</span>
+        <span style="font-size: 13px; color: #4A5468">مشغول</span>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #E2E4EA; border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+        <span style="font-size: 30px; font-weight: 700; line-height: 1.1; color: #1E4FD8">{{held}}</span>
+        <span style="font-size: 13px; color: #4A5468">محجوز</span>
+      </div>
+      <div style="background: {{freeBg}}; border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: {{freeFg}}">
+        <span style="font-size: 30px; font-weight: 700; line-height: 1.1">{{free}}</span>
+        <span style="font-size: 13px">فارغ</span>
+      </div>
+    </div>
+    <span style="font-size: 12px; color: #5F6779; margin-top: -8px">السعة 14 · الفارغ = السعة − المشغول − المحجوز</span>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button onClick="{{plus}}" disabled="{{plusDisabled}}" style="height: 60px; border: none; border-radius: 14px; background: {{plusBg}}; color: {{plusFg}}; font-size: 18px; font-weight: 700">+1 صعد</button>
+      <button onClick="{{minus}}" disabled="{{minusDisabled}}" style="height: 60px; border: 1px solid #CDD1DA; border-radius: 14px; background: #FFFFFF; color: #141B2D; font-size: 18px; font-weight: 700">−1 نزل</button>
+    </div>
+    <sc-if value="{{fullMsg}}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 13px; background: #F6E1DE; color: #7D1A14; border-radius: 10px; padding: 8px 12px">لا مقاعد فارغة. المقاعد المحجوزة محمية لأصحابها.</p>
+    </sc-if>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">حجوزات هذا الموقف</h2>
+      <sc-for list="{{reservations}}" as="r" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border: 1px solid #E2E4EA; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; opacity: {{r.opacity}}">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+              <span style="font-size: 15px; font-weight: 700">{{r.name}}</span>
+              <span style="font-size: 12px; color: #4A5468">{{r.seatsLabel}} · {{r.confirmLabel}}</span>
+            </div>
+            <span style="background: {{r.badgeBg}}; color: {{r.badgeFg}}; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap">{{r.badge}}</span>
+            <span style="font-size: 20px; font-weight: 700; letter-spacing: 3px; color: #141B2D">{{r.code}}</span>
+          </div>
+          <sc-if value="{{r.active}}" hint-placeholder-val="{{ true }}">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <button onClick="{{r.board}}" style="height: 56px; border: none; border-radius: 12px; background: #1E4FD8; color: #FFFFFF; font-size: 16px; font-weight: 700">صعد ✓</button>
+              <button onClick="{{r.noShow}}" style="height: 56px; border: 1px solid #D9B3AE; border-radius: 12px; background: #FFFFFF; color: #9A2019; font-size: 16px; font-weight: 700">لم يحضر</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; font-weight: 700; color: {{r.doneColor}}">{{r.doneLabel}}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700">المواقف القادمة</h2>
+      <div style="background: #E0F0F5; color: #0B5A73; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600">5 ركاب حاجزين بانتظارك على الطريق، لا داعي لانتظار الامتلاء.</div>
+      <sc-for list="{{upcoming}}" as="u" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E2E4EA; border-radius: 12px; padding: 10px 12px">
+          <span style="width: 12px; height: 12px; border-radius: 999px; border: 3px solid #6D28D9; box-sizing: border-box; flex-shrink: 0"></span>
+          <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1">
+            <span style="font-size: 14px; font-weight: 700">{{u.name}}</span>
+            <span style="font-size: 12px; color: #4A5468">{{u.eta}}</span>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; background: #E6F1EC; color: #14503A; padding: 3px 8px; border-radius: 999px">{{u.confirmed}} مؤكَّد</span>
+          <span style="font-size: 12px; font-weight: 700; background: #ECEDF1; color: #141B2D; padding: 3px 8px; border-radius: 999px">{{u.pending}} بانتظار</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      occupied: 6, fullMsg: false,
+      res: [
+        { name: 'سامر', code: '4821', seats: 1, verified: true, status: 'confirmed' },
+        { name: 'لينا', code: '1907', seats: 2, verified: false, status: 'confirmed' },
+        { name: 'راكب افتراضي', code: '5530', seats: 1, verified: null, status: 'reserved' }
+      ]
+    };
+  }
+  setRes(i, patch, occDelta) {
+    const res = this.state.res.map((r, j) => j === i ? Object.assign({}, r, patch) : r);
+    this.setState({ res, occupied: this.state.occupied + (occDelta || 0), fullMsg: false });
+  }
+  renderVals() {
+    const s = this.state, cap = 14;
+    const held = s.res.filter(r => r.status === 'reserved' || r.status === 'confirmed').reduce((a, r) => a + r.seats, 0);
+    const free = cap - s.occupied - held;
+    return {
+      occupied: s.occupied, held, free,
+      freeBg: free >= 3 ? '#1E7A4C' : free > 0 ? '#F3C969' : '#B3261E',
+      freeFg: free > 0 && free < 3 ? '#3D2A00' : '#FFFFFF',
+      plusDisabled: false, minusDisabled: s.occupied === 0,
+      plusBg: free > 0 ? '#141B2D' : '#E2E4EA', plusFg: free > 0 ? '#FFFFFF' : '#5F6779',
+      plus: () => free > 0 ? this.setState({ occupied: s.occupied + 1, fullMsg: false }) : this.setState({ fullMsg: true }),
+      minus: () => s.occupied > 0 && this.setState({ occupied: s.occupied - 1, fullMsg: false }),
+      fullMsg: s.fullMsg,
+      reservations: s.res.map((r, i) => {
+        const active = r.status === 'reserved' || r.status === 'confirmed';
+        const badge = r.verified === true ? ['✓ متحقَّق', '#E6F1EC', '#14503A'] : r.verified === false ? ['⚠ غير متحقَّق', '#FCEFD6', '#5A3B00'] : ['لم يؤكد بعد', '#ECEDF1', '#141B2D'];
+        return {
+          name: r.name, code: r.code,
+          seatsLabel: r.seats === 1 ? 'مقعد واحد' : 'مقعدان',
+          confirmLabel: r.status === 'reserved' ? 'لم يضغط «أنا بالموقف»' : 'ضغط «أنا بالموقف»',
+          badge: badge[0], badgeBg: badge[1], badgeFg: badge[2],
+          active, done: !active, opacity: active ? 1 : 0.7,
+          doneLabel: r.status === 'boarded' ? 'صعد — المقعد صار مشغولاً' : 'لم يحضر — تحرر المقعد',
+          doneColor: r.status === 'boarded' ? '#14503A' : '#9A2019',
+          board: () => this.setRes(i, { status: 'boarded' }, r.seats),
+          noShow: () => this.setRes(i, { status: 'no_show' }, 0)
+        };
+      }),
+      upcoming: [
+        { name: 'ساحة الأمويين', eta: 'خلال دقيقة', confirmed: 2, pending: 1 },
+        { name: 'البرامكة', eta: 'خلال 3 دقائق', confirmed: 1, pending: 1 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
